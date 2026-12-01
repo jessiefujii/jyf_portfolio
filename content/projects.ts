@@ -943,8 +943,8 @@ const allProjects: Project[] = [
       alt: "Hand-drawn field notes on graph paper of two window types and their cross-sections",
     },
     credits: {
-      role: "With a partner, measured our section of the building, drew its elevations in AutoCAD and built the window schedule",
-      team: "Class of 10, CRP 5670: Measured Drawing; my section with a partner",
+      role: "With a partner, documented all four facades and all 130 windows: drew the elevations in AutoCAD and built the window schedule",
+      team: "Class of 10, CRP 5670: Measured Drawing; I worked with a partner",
       client: "Historic American Buildings Survey (submission)",
     },
     question:
