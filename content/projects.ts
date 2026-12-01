@@ -144,6 +144,9 @@ const allProjects: Project[] = [
     gallery: [],
     links: {
       repo: "https://github.com/jessiefujii/genshin-team-optimizer",
+      more: [
+        { label: "Try the live app", href: "https://genshin-team-optimizer.vercel.app/" },
+      ],
     },
   },
   {
