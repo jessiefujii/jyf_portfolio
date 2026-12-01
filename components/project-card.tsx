@@ -7,6 +7,7 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
+      prefetch
       className="group block overflow-hidden rounded-lg border border-foreground/10 transition hover:border-foreground/30"
     >
       <div className="relative aspect-[16/10] bg-foreground/5">
@@ -22,7 +23,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <div className="flex items-baseline justify-between gap-4">
           <h3 className="font-semibold">{project.title}</h3>
           {project.year && (
-            <span className="text-xs text-foreground/50">{project.year}</span>
+            <span className="text-xs text-foreground/65">{project.year}</span>
           )}
         </div>
         <p className="mt-1 text-sm text-foreground/70">{project.summary}</p>

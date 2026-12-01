@@ -2,8 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Story } from "@/components/story";
-import { categories, getProject, projects } from "@/content/projects";
+import {
+  categories,
+  getAdjacentProjects,
+  getProject,
+  projects,
+  type Project,
+} from "@/content/projects";
 
 // Prerender one page per entry in content/projects.ts at build time.
 export function generateStaticParams() {
@@ -19,9 +26,43 @@ export async function generateMetadata({
     : {};
 }
 
-export default async function CaseStudyPage({
+// Reading `params` waits on the URL, so it sits inside <Suspense>: the
+// shared shell (back link, page frame) shows at once on navigation, and
+// <Link prefetch> fills in each case study ahead of the click.
+export default function CaseStudyPage({ params }: PageProps<"/projects/[slug]">) {
+  return (
+    <Suspense fallback={<CaseStudyFallback />}>
+      <CaseStudy params={params} />
+    </Suspense>
+  );
+}
+
+function CaseStudyFallback() {
+  return (
+    <div className="mx-auto max-w-3xl">
+      <BackLink />
+      <div className="mt-4 h-10 w-2/3 animate-pulse rounded bg-foreground/5" />
+      <div className="relative mt-8 aspect-[16/9] animate-pulse rounded-lg bg-foreground/5" />
+    </div>
+  );
+}
+
+function BackLink() {
+  return (
+    <Link
+      href="/projects"
+      className="text-sm text-foreground/60 hover:text-foreground"
+    >
+      ← All projects
+    </Link>
+  );
+}
+
+async function CaseStudy({
   params,
-}: PageProps<"/projects/[slug]">) {
+}: {
+  params: PageProps<"/projects/[slug]">["params"];
+}) {
   const { slug } = await params;
   const project = getProject(slug);
   // With cacheComponents on, `dynamicParams = false` isn't allowed,
@@ -32,15 +73,10 @@ export default async function CaseStudyPage({
 
   return (
     <article className={`mx-auto ${story ? "max-w-5xl" : "max-w-3xl"}`}>
-      <Link
-        href="/projects"
-        className="text-sm text-foreground/60 hover:text-foreground"
-      >
-        ← All projects
-      </Link>
+      <BackLink />
 
       <header className="mt-4 max-w-3xl">
-        <p className="text-sm text-foreground/50">
+        <p className="text-sm text-foreground/65">
           {categories.find((c) => c.id === project.category)?.label}
           {project.year && ` · ${project.year}`}
         </p>
@@ -95,6 +131,7 @@ export default async function CaseStudyPage({
       {story ? (
         <>
           <AtAGlance
+            credits={project.credits}
             question={project.question}
             result={project.result}
             tools={project.tools}
@@ -110,6 +147,8 @@ export default async function CaseStudyPage({
         </>
       ) : (
       <div className="mt-12 space-y-12">
+        {project.credits && <Credits credits={project.credits} />}
+
         <Section title="The question">
           <p className="text-lg">{project.question}</p>
         </Section>
@@ -166,38 +205,85 @@ export default async function CaseStudyPage({
         )}
       </div>
       )}
+
+      <ProjectNav slug={project.slug} />
     </article>
+  );
+}
+
+// Links to the previous and next case studies, in /projects order, so
+// visitors keep reading instead of going back to the list.
+function ProjectNav({ slug }: { slug: string }) {
+  const adjacent = getAdjacentProjects(slug);
+  if (!adjacent) return null;
+  return (
+    <nav
+      aria-label="More projects"
+      className="mt-20 grid gap-4 border-t border-foreground/10 pt-8 sm:grid-cols-2"
+    >
+      <ProjectNavLink project={adjacent.previous} direction="previous" />
+      <ProjectNavLink project={adjacent.next} direction="next" />
+    </nav>
+  );
+}
+
+function ProjectNavLink({
+  project,
+  direction,
+}: {
+  project: Project;
+  direction: "previous" | "next";
+}) {
+  const isNext = direction === "next";
+  return (
+    <Link
+      href={`/projects/${project.slug}`}
+      prefetch
+      className={`group rounded-lg border border-foreground/10 p-5 hover:border-foreground/30 ${
+        isNext ? "sm:text-right" : ""
+      }`}
+    >
+      <span className="text-sm text-foreground/60">
+        {isNext ? "Next project →" : "← Previous project"}
+      </span>
+      <span className="mt-1 block font-medium group-hover:underline">
+        {project.title}
+      </span>
+    </Link>
   );
 }
 
 // Compact summary shown above a project's story: the question, the result
 // and the tools as rows, at the same width as "What I did" below it.
 function AtAGlance({
+  credits,
   question,
   result,
   tools,
 }: {
+  credits?: Project["credits"];
   question: string;
   result: string[];
   tools: string[];
 }) {
   return (
     <section className="mt-10 max-w-3xl space-y-6 rounded-lg border border-foreground/10 p-6">
+      {credits && <Credits credits={credits} />}
       <div>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-foreground/50">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-foreground/65">
           The question
         </h2>
         <p className="text-lg">{question}</p>
       </div>
       <div>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-foreground/50">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-foreground/65">
           The result
         </h2>
         <BulletList items={result} />
       </div>
       {tools.length > 0 && (
         <div>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-foreground/50">
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-foreground/65">
             Tools
           </h2>
           <ul className="flex flex-wrap gap-2">
@@ -216,6 +302,32 @@ function AtAGlance({
   );
 }
 
+// Role, team and client for group projects, as label/value rows.
+function Credits({
+  credits,
+}: {
+  credits: NonNullable<Project["credits"]>;
+}) {
+  const rows = [
+    { label: "My role", value: credits.role },
+    { label: "Team", value: credits.team },
+    { label: "Client", value: credits.client },
+  ].filter((row): row is { label: string; value: string } => !!row.value);
+
+  return (
+    <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+      {rows.map((row) => (
+        <div key={row.label} className="contents">
+          <dt className="font-semibold uppercase tracking-wider text-foreground/65">
+            {row.label}
+          </dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Section({
   title,
   children,
@@ -225,7 +337,7 @@ function Section({
 }) {
   return (
     <section>
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-foreground/50">
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-foreground/65">
         {title}
       </h2>
       {children}

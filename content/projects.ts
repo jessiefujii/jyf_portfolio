@@ -61,6 +61,12 @@ export type Project = {
   /** Keep off the site (lists and its page) until it's ready. */
   hidden?: boolean;
 
+  /**
+   * For group projects: my part, who I worked with, and who it was for.
+   * Shown at the top of the case study's summary. Leave out any that don't apply.
+   */
+  credits?: { role: string; team?: string; client?: string };
+
   // Case-study sections. Empty lists are hidden on the page.
   question: string;
   whatIDid: string[];
@@ -467,12 +473,17 @@ const allProjects: Project[] = [
     title: "Town of Candor Comprehensive Plan",
     category: "planning",
     summary:
-      "A 72-page comprehensive plan for the Town of Candor Planning Board in New York, made with a Cornell Design Connect team in Fall 2023. I wrote the economic development section.",
+      "A 72-page comprehensive plan for the Town of Candor Planning Board in New York, made with a Cornell Design Connect team in Fall 2023. I co-wrote the economic development section with a partner.",
     year: "2023",
     featured: true,
     cover: {
       src: "/projects/town-of-candor-comprehensive-plan/cover.jpg",
       alt: "Wooded hills and farm fields in Candor, New York, under a pale sky",
+    },
+    credits: {
+      role: "Co-wrote the economic development section (10 of 72 pages) with a partner, and ran the resident survey",
+      team: "Cornell Design Connect student team",
+      client: "Town of Candor Planning Board",
     },
     question:
       "What does Candor's economy look like today, where is it heading, and what can the town do to encourage economic growth?",
@@ -480,7 +491,7 @@ const allProjects: Project[] = [
       "Joined a Cornell Design Connect team creating a comprehensive plan for the Town of Candor, through site visits, academic research, US Census data analysis, mapping and interviews.",
       "Designed and distributed a Qualtrics survey that reached more than 200 residents, and interviewed community leaders and academic experts.",
       "Contributed to researching the town's history for the plan's community profile: Cayuga land along Catatonk Creek, settlement in the 1790s, the railroad's arrival in 1854, and Candor's post-war shift into a bedroom community as highways made commuting easier, a pattern the economic analysis then measured.",
-      "Wrote Part 5, Economic Development (10 of the plan's 72 pages), drawing on ACS 5-Year Estimates (2012–2021), BEA 2022 data, Data Axle business data and the community survey: existing conditions from survey responses and historical research, and statistical analysis of employment, commuting, income and local businesses.",
+      "Co-wrote Part 5, Economic Development (10 of the plan's 72 pages), with a partner, drawing on ACS 5-Year Estimates (2012–2021), BEA 2022 data, Data Axle business data and the community survey: existing conditions from survey responses and historical research, and statistical analysis of employment, commuting, income and local businesses.",
       "Documented the town's main tourism events, projected the key economic indicators forward, and set out next steps that address issues residents raised in the survey.",
     ],
     result: [
@@ -642,6 +653,10 @@ const allProjects: Project[] = [
     cover: {
       src: "/projects/rome-neighborhood-analysis/cover.jpg",
       alt: "Two maps of Vigne Nuove, Rome, coloring buildings by ownership and by function",
+    },
+    credits: {
+      role: "Team lead; designed the 73-page booklet and the three exhibition posters",
+      team: "5 students, CRP 4160: Rome Workshop",
     },
     question:
       "How is Vigne Nuove built, who owns it, and how well is it served by transit?",
@@ -921,11 +936,16 @@ const allProjects: Project[] = [
     title: "Ithaca Savings and Loan Association Building Survey",
     category: "planning",
     summary:
-      "Measured drawings of the former Ithaca Savings and Loan Association building at 300 N. Tioga St, made with a partner for CRP 5670: Measured Drawing for submission to the Historic American Buildings Survey.",
+      "Measured drawings of the former Ithaca Savings and Loan Association building at 300 N. Tioga St, made with a partner as part of a 10-person class project for CRP 5670: Measured Drawing, for submission to the Historic American Buildings Survey.",
     year: "2024",
     cover: {
       src: "/projects/ithaca-savings-and-loan-building-survey/field-notes.jpg",
       alt: "Hand-drawn field notes on graph paper of two window types and their cross-sections",
+    },
+    credits: {
+      role: "With a partner, measured our section of the building, drew its elevations in AutoCAD and built the window schedule",
+      team: "Class of 10, CRP 5670: Measured Drawing; my section with a partner",
+      client: "Historic American Buildings Survey (submission)",
     },
     question:
       "How can the Ithaca Savings and Loan Association building be documented accurately enough for the Historic American Buildings Survey collection in the Library of Congress?",
@@ -1204,4 +1224,23 @@ export const projects = allProjects.filter((p) => !p.hidden);
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
+}
+
+/**
+ * The projects before and after this one, in the order the /projects page
+ * shows them (grouped by category). Wraps around, so every case study has both.
+ */
+export function getAdjacentProjects(slug: string): {
+  previous: Project;
+  next: Project;
+} | null {
+  const ordered = categories.flatMap((c) =>
+    projects.filter((p) => p.category === c.id),
+  );
+  const i = ordered.findIndex((p) => p.slug === slug);
+  if (i === -1 || ordered.length < 2) return null;
+  return {
+    previous: ordered[(i - 1 + ordered.length) % ordered.length],
+    next: ordered[(i + 1) % ordered.length],
+  };
 }

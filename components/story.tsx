@@ -56,7 +56,7 @@ function Text({ label, body }: { label?: string; body: string[] }) {
   return (
     <>
       {label && (
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-foreground/50">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-foreground/65">
           {label}
         </h2>
       )}

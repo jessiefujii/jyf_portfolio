@@ -48,7 +48,7 @@ export default function AboutPage() {
           <div key={e.school}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
               <h3 className="font-semibold">{e.school}</h3>
-              <span className="text-sm text-foreground/50">{e.dates}</span>
+              <span className="text-sm text-foreground/65">{e.dates}</span>
             </div>
             <p className="text-foreground/80">{e.degree}</p>
             <p className="text-sm text-foreground/60">{e.detail}</p>
@@ -68,7 +68,7 @@ export default function AboutPage() {
                     · {role.org}
                   </span>
                 </h3>
-                <span className="text-sm text-foreground/50">{role.dates}</span>
+                <span className="text-sm text-foreground/65">{role.dates}</span>
               </div>
               {role.location && (
                 <p className="text-sm text-foreground/60">{role.location}</p>
@@ -123,7 +123,7 @@ function Section({
 }) {
   return (
     <section className="mt-12">
-      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-foreground/50">
+      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-foreground/65">
         {title}
       </h2>
       {children}
