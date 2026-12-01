@@ -115,8 +115,8 @@ const allProjects: Project[] = [
     year: "2026",
     featured: true,
     cover: {
-      src: "/projects/genshin-team-optimizer/cover.svg",
-      alt: "Cover image for Genshin Team Optimizer",
+      src: "/projects/genshin-team-optimizer/cover.png",
+      alt: "The app's Best teams list, with the top three four-character teams, their elemental reactions and scores of 103, 102 and 101",
     },
     question:
       "Given the characters a player owns, which four-character teams deal the most damage, and can a model built from game data agree with expert guides without copying tier lists?",
@@ -141,7 +141,20 @@ const allProjects: Project[] = [
       "Enka.Network API",
       "genshin-db",
     ],
-    gallery: [],
+    gallery: [
+      {
+        src: "/projects/genshin-team-optimizer/planner.png",
+        alt: "The planner page: a roster of character cards with constellation, build and level on the left, and the ranked Best teams list on the right",
+        caption:
+          "Tick the characters you own and the best teams update as you go. The search over 86 owned characters takes about 10 seconds.",
+      },
+      {
+        src: "/projects/genshin-team-optimizer/score-breakdown.png",
+        alt: "Score breakdown for the top team: weapons and artifact sets, rotation, energy needs, and line-by-line damage, reaction and buff notes",
+        caption:
+          "Each score opens into a breakdown: builds, rotation, energy needs, and how reactions and buffs change the team's damage.",
+      },
+    ],
     links: {
       repo: "https://github.com/jessiefujii/genshin-team-optimizer",
       more: [
